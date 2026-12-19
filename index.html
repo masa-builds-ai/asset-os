@@ -86,7 +86,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 <div>
 <h1>ASSET OS</h1>
 <div class="sub" id="subtitle"></div>
-<div class="version">v1.0.3</div>
+<div class="version">v1.0.4</div>
 </div>
 <div class="controls">
 <button class="pill" id="language"></button>
@@ -283,7 +283,7 @@ ${selectField("category","カテゴリー","Category",cats,a.category)}
 <div class="two">
 ${field("brand","メーカー","Brand",a.brand,"text",tr("例：SONY","e.g. SONY"))}
 ${field("model","型番","Model",a.model,"text",tr("例：WH-1000XM6","e.g. WH-1000XM6"))}
-${field("color","カラー","Color",a.color,"text",tr("例：プラチナシルバー","e.g. Platinum Silver"))}
+${field("color","カラー","Color",a.color,"text",tr("例：Platinum Silver","e.g. Platinum Silver"))}
 <div class="field"><label>${tr("数量 · 任意","Quantity · Optional")}</label><div class="unit"><input name="quantity" type="number" min="1" step="1" value="${esc(a.quantity??1)}"><span id="quantityUnit">${tr("個",Number(a.quantity??1)===1?"item":"items")}</span></div></div>
 ${field("date","購入日","Purchase date",a.date,"date")}
 ${field("store","購入先","Store",a.store,"text",tr("例：Amazon","e.g. Amazon"))}
