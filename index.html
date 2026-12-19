@@ -87,7 +87,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 <div>
 <h1>ASSET OS</h1>
 <div class="sub" id="subtitle"></div>
-<div class="version">v1.0.5</div>
+<div class="version">v1.0.6</div>
 </div>
 <div class="controls">
 <button class="pill" id="language"></button>
@@ -442,14 +442,14 @@ $("screen").innerHTML=`<div class="card">
 <p>${labelOf(states,a.status)} · ${tr("数量","Quantity")} ${a.quantity}</p>
 ${[["date","購入日","Purchase date"],["store","購入先","Store"],["location","保管場所","Location"],["warranty","保証期限","Warranty expiry"],["note","メモ","Note"]].filter(x=>a[x[0]]).map(x=>`<p><span class="muted">${tr(x[1],x[2])}：</span>${esc(x[0]==="date"&&isPurchaseYear(a.date)?String(a.date)+tr("年",""):a[x[0]])}</p>`).join("")}
 </div>
+<div class="two" style="margin-bottom:12px"><button id="edit">${tr("編集","Edit")}</button><button class="danger" id="remove">${tr("削除","Delete")}</button></div>
 <div class="card"><h2>${tr("商品リンク","Product links")}</h2>
 ${links.filter(l=>safeUrl(a[l[0]])).map(l=>`<a class="link" href="${esc(safeUrl(a[l[0]]))}" target="_blank" rel="noopener noreferrer">${tr(l[1],l[2])} ↗</a>`).join("")}
 <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}">${tr("Amazonで検索","Search Amazon")} ↗</a>
 <a class="link" target="_blank" rel="noopener noreferrer" href="${esc(searchLink(q+" "+tr("公式","official")))}">${tr("メーカー公式を検索","Find official website")} ↗</a>
 <a class="link" target="_blank" rel="noopener noreferrer" href="${esc(searchLink(q+" "+tr("取扱説明書","manual")))}">${tr("説明書を検索","Find manual")} ↗</a>
 <a class="link" target="_blank" rel="noopener noreferrer" href="${esc(searchLink((a.brand||q)+" "+tr("お問い合わせ","customer support")))}">${tr("問い合わせ先を検索","Find support")} ↗</a>
-</div>
-<div class="two"><button id="edit">${tr("編集","Edit")}</button><button class="danger" id="remove">${tr("削除","Delete")}</button></div>`;
+</div>`;
 $("edit").onclick=()=>{editing=a;photo=a.photo||"";tab="add";render()};
 $("remove").onclick=async()=>{
 if(!confirm(tr("この所有物を削除しますか？","Delete this asset?")))return;
