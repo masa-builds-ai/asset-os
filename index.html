@@ -77,6 +77,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .currency-hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 .price-row{align-items:flex-start}
 .number{white-space:pre-line}
+.purchase-date-mode{margin-bottom:6px}
 @media(max-width:360px){h1{font-size:27px}.pill{padding:8px 7px}}
 </style>
 </head>
@@ -86,7 +87,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 <div>
 <h1>ASSET OS</h1>
 <div class="sub" id="subtitle"></div>
-<div class="version">v1.0.4</div>
+<div class="version">v1.0.5</div>
 </div>
 <div class="controls">
 <button class="pill" id="language"></button>
@@ -258,6 +259,64 @@ return `<div class="field"><label for="f_${key}">${tr(ja,en)} · ${tr("任意","
 function selectField(key,ja,en,options,value){
 return `<div class="field"><label>${tr(ja,en)} · ${tr("任意","Optional")}</label><select name="${key}"><option value="">${tr("選択してください","Select an option")}</option>${options.map(o=>`<option value="${o[0]}" ${value===o[0]?"selected":""}>${tr(o[1],o[2])}</option>`).join("")}</select></div>`;
 }
+function isPurchaseYear(value){
+return /^[1-9]\d{3}$/.test(String(value??""));
+}
+function purchaseDateField(value=""){
+const date=String(value??"");
+const yearOnly=isPurchaseYear(date);
+const fullDate=/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"";
+const selectedYear=yearOnly?date:"";
+const currentYear=new Date().getFullYear();
+const startYear=Math.max(currentYear,Number(selectedYear)||0,Number(fullDate.slice(0,4))||0);
+const endYear=Math.min(1900,Number(selectedYear)||1900,Number(fullDate.slice(0,4))||1900);
+const years=Array.from({length:startYear-endYear+1},(_,i)=>String(startYear-i));
+return `<div class="field">
+<label for="purchaseDateMode">${tr("購入日","Purchase date")} · ${tr("任意","Optional")}</label>
+<select id="purchaseDateMode" class="purchase-date-mode" aria-label="${tr("購入日の形式","Purchase date format")}">
+<option value="full" ${yearOnly?"":"selected"}>${tr("年月日","Full date")}</option>
+<option value="year" ${yearOnly?"selected":""}>${tr("年のみ","Year only")}</option>
+</select>
+<div id="purchaseFullDate" class="datebox ${yearOnly?"hidden":""}">
+<input id="f_date" name="date" type="date" value="${esc(fullDate)}" ${yearOnly?"disabled":""}>
+<span class="datehint" style="display:${fullDate?"none":"block"}">${tr("日付を選択","Select date")}</span>
+</div>
+<div id="purchaseYearDate" class="${yearOnly?"":"hidden"}">
+<select id="f_purchaseYear" name="date" aria-label="${tr("購入年","Purchase year")}" ${yearOnly?"":"disabled"}>
+<option value="">${tr("年を選択","Select year")}</option>
+${years.map(y=>`<option value="${y}" ${selectedYear===y?"selected":""}>${y}${tr("年","")}</option>`).join("")}
+</select>
+</div>
+</div>`;
+}
+function bindPurchaseDate(){
+const mode=$("purchaseDateMode");
+const full=$("f_date");
+const year=$("f_purchaseYear");
+const update=()=>{
+const yearOnly=mode.value==="year";
+$("purchaseFullDate").classList.toggle("hidden",yearOnly);
+$("purchaseYearDate").classList.toggle("hidden",!yearOnly);
+full.disabled=yearOnly;
+year.disabled=!yearOnly;
+};
+mode.onchange=()=>{
+if(mode.value==="year"&&!year.value&&full.value){
+const y=full.value.slice(0,4);
+if(isPurchaseYear(y)){
+if(!Array.from(year.options).some(o=>o.value===y)){
+const option=document.createElement("option");
+option.value=y;
+option.textContent=y+tr("年","");
+year.add(option);
+}
+year.value=y;
+}
+}
+update();
+};
+update();
+}
 function form(a){
 $("screen").innerHTML=`<form id="assetForm" class="card">
 <h2>${editing?tr("編集","Edit asset"):tr("所有物を追加","Add asset")}</h2>
@@ -285,7 +344,7 @@ ${field("brand","メーカー","Brand",a.brand,"text",tr("例：SONY","e.g. SONY
 ${field("model","型番","Model",a.model,"text",tr("例：WH-1000XM6","e.g. WH-1000XM6"))}
 ${field("color","カラー","Color",a.color,"text",tr("例：Platinum Silver","e.g. Platinum Silver"))}
 <div class="field"><label>${tr("数量 · 任意","Quantity · Optional")}</label><div class="unit"><input name="quantity" type="number" min="1" step="1" value="${esc(a.quantity??1)}"><span id="quantityUnit">${tr("個",Number(a.quantity??1)===1?"item":"items")}</span></div></div>
-${field("date","購入日","Purchase date",a.date,"date")}
+${purchaseDateField(a.date)}
 ${field("store","購入先","Store",a.store,"text",tr("例：Amazon","e.g. Amazon"))}
 ${field("location","保管場所","Location",a.location,"text",tr("例：自室","e.g. My room"))}
 ${field("warranty","保証期限","Warranty expiry",a.warranty,"date")}
@@ -303,6 +362,7 @@ const priceEl=$("f_price");
 priceEl.oninput=e=>{if(!e.isComposing)formatPriceField(priceEl)};
 priceEl.oncompositionend=()=>formatPriceField(priceEl);
 formEl.querySelectorAll('input[type="date"]').forEach(el=>{const update=()=>{el.classList.toggle("empty-date",!el.value);el.nextElementSibling.style.display=el.value?"none":"block"};el.onchange=update;update()});
+bindPurchaseDate();
 formEl.elements.quantity.oninput=e=>$("quantityUnit").textContent=tr("個",Number(e.target.value)===1?"item":"items");
 $("removePhoto").onclick=()=>{photo="";$("preview").removeAttribute("src");$("photoRow").classList.add("hidden");$("file").value="";$("camera").value="";formEl.elements.photoUrl.value=""};
 $("file").onchange=$("camera").onchange=async e=>{
@@ -380,7 +440,7 @@ $("screen").innerHTML=`<div class="card">
 <p class="muted">${esc([a.brand,a.model,a.color].filter(Boolean).join(" · "))}</p>
 <div class="price">${a.price==null?"—":money(a.price*a.quantity,assetCurrency(a))}</div>
 <p>${labelOf(states,a.status)} · ${tr("数量","Quantity")} ${a.quantity}</p>
-${[["date","購入日","Purchase date"],["store","購入先","Store"],["location","保管場所","Location"],["warranty","保証期限","Warranty expiry"],["note","メモ","Note"]].filter(x=>a[x[0]]).map(x=>`<p><span class="muted">${tr(x[1],x[2])}：</span>${esc(a[x[0]])}</p>`).join("")}
+${[["date","購入日","Purchase date"],["store","購入先","Store"],["location","保管場所","Location"],["warranty","保証期限","Warranty expiry"],["note","メモ","Note"]].filter(x=>a[x[0]]).map(x=>`<p><span class="muted">${tr(x[1],x[2])}：</span>${esc(x[0]==="date"&&isPurchaseYear(a.date)?String(a.date)+tr("年",""):a[x[0]])}</p>`).join("")}
 </div>
 <div class="card"><h2>${tr("商品リンク","Product links")}</h2>
 ${links.filter(l=>safeUrl(a[l[0]])).map(l=>`<a class="link" href="${esc(safeUrl(a[l[0]]))}" target="_blank" rel="noopener noreferrer">${tr(l[1],l[2])} ↗</a>`).join("")}
